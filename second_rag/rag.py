@@ -180,3 +180,41 @@ for label, questions in [("ANSWERABLE", answerable), ("UNANSWERABLE", unanswerab
         print(f"\nQ: {question}")
         print(f"   chunks {[int(i) for i in idx]}, distances {', '.join(f'{d:.3f}' for d in dist)}")
         print(f"   answer: {answer}  (score {score:.3f})")
+
+# Step 7: Three ways to avoid wrong answers, compared on the same test set
+# A. No-answer check: trust the answer only if margin > 0 (model prefers a real span).
+# B. Guard: answer only if best distance < MAX_DISTANCE and score > MIN_SCORE.
+#    Both numbers were picked from the Step 6 results, so they need testing on new questions.
+# C. Per-chunk: ask each retrieved chunk on its own and keep the highest-scoring answer,
+#    instead of one joined context (fixes answers that lose to a near-miss in the same window).
+MAX_DISTANCE = 1.0
+MIN_SCORE = 0.3
+
+
+def answer_per_chunk(question, idx):
+    results = []
+    for i in idx:
+        answer, score, margin = answer_question(question, chunks[i])
+        results.append((answer, score, margin, int(i)))
+    return max(results, key=lambda r: r[1]), results
+
+
+def show(answer, ok):
+    return answer if ok else "I don't know"
+
+
+print("\n=== Step 7: no-answer check, guard, per-chunk ===")
+for label, questions in [("ANSWERABLE", answerable), ("UNANSWERABLE", unanswerable)]:
+    print(f"\n--- {label} ---")
+    for question in questions:
+        idx, dist = retrieve(question)
+        answer, score, margin = answer_question(question, " ".join(chunks[i] for i in idx))
+        (c_answer, c_score, c_margin, c_chunk), per_chunk = answer_per_chunk(question, idx)
+        guard_ok = dist[0] < MAX_DISTANCE and score > MIN_SCORE
+
+        print(f"\nQ: {question}")
+        print(f"   joined:    {answer!r}  score {score:.3f}  margin {margin:+.2f}  best distance {dist[0]:.3f}")
+        print("   per chunk: " + " | ".join(f"{c}: {a!r} {s:.3f} {m:+.2f}" for a, s, m, c in per_chunk))
+        print(f"   A no-answer check -> {show(answer, margin > 0)}")
+        print(f"   B guard           -> {show(answer, guard_ok)}")
+        print(f"   C per-chunk       -> {show(c_answer, c_margin > 0)}  (chunk {c_chunk}, with no-answer check)")
