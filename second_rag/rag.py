@@ -79,15 +79,18 @@ print("\nEmbeddings shape:", embeddings.shape)
 print("Vectors in index:", index.ntotal)
 
 # Step 4: Retrieve the top 3 chunks for a question
-query = "Legal Cases Against Apple Computers"
-query_embedding = embedding_model.encode([query])
+def retrieve(question, k=3):
+    query_embedding = embedding_model.encode([question])
+    distances, indices = index.search(np.array(query_embedding), k)
+    return indices[0], distances[0]
 
-k = 3
-distances, indices = index.search(np.array(query_embedding), k)
-retrieved_chunks = [chunks[i] for i in indices[0]]
+
+query = "Legal Cases Against Apple Computers"
+indices, distances = retrieve(query)
+retrieved_chunks = [chunks[i] for i in indices]
 
 print("\nQuestion:", query)
-for rank, (i, d) in enumerate(zip(indices[0], distances[0]), start=1):
+for rank, (i, d) in enumerate(zip(indices, distances), start=1):
     print(f"\n--- Rank {rank}: chunk {i}, distance {d:.3f} ---")
     print(chunks[i])
 
@@ -140,3 +143,32 @@ context = " ".join(retrieved_chunks)
 answer, score = answer_question(query, context)
 print("\nAnswer:", answer)
 print(f"Score: {score:.3f}")
+
+# Step 6: Test with a set of questions
+# Answerable: the article contains the answer (expected answer in the comment).
+# Unanswerable: the article does not contain the answer, or the question is off-topic.
+answerable = [
+    "Who founded Apple?",  # Steve Jobs, Steve Wozniak, and Ronald Wayne
+    "Where is Apple headquartered?",  # Cupertino, California
+    "When was the original Macintosh launched?",  # January 24, 1984
+    "Who designed Apple's first logo?",  # Ron Wayne
+    "Who filed a lawsuit against Apple in August 2020?",  # Epic Games
+    "When did Tim Cook step down as CEO?",  # September 1, 2026
+    "Who succeeded Tim Cook as CEO?",  # John Ternus
+]
+unanswerable = [
+    "What is Apple's dress code?",  # not in the article, but sounds like a company question
+    "How many vacation days do Apple employees get?",  # not in the article
+    "Who won the 2022 FIFA World Cup?",  # off-topic
+    "What is the boiling point of water?",  # off-topic
+]
+
+print("\n=== Test set ===")
+for label, questions in [("ANSWERABLE", answerable), ("UNANSWERABLE", unanswerable)]:
+    print(f"\n--- {label} ---")
+    for question in questions:
+        idx, dist = retrieve(question)
+        answer, score = answer_question(question, " ".join(chunks[i] for i in idx))
+        print(f"\nQ: {question}")
+        print(f"   chunks {[int(i) for i in idx]}, distances {', '.join(f'{d:.3f}' for d in dist)}")
+        print(f"   answer: {answer}  (score {score:.3f})")
