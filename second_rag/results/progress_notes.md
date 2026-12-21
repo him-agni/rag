@@ -142,8 +142,44 @@ Findings:
 - Distances are on a different scale from first_rag's (different model and documents, so only a rough comparison): answerable best here 0.58 to 0.94 vs 0.78 to 1.22 there. first_rag's 1.4 would let the near-topic unanswerable questions through (dress code 1.078, vacation 0.936).
 
 
+## Step 7 - No-answer check, guard, per-chunk answering (done)
+Code changes:
+- `answer_question` now also returns a margin = best span's raw score (start logit + end logit) minus the "no answer" raw score (start and end both on the first token). Margin > 0: the model prefers a real answer. Answers and scores are unchanged (Step 5 still "epic games" 0.393; Step 6 output identical).
+- A. No-answer check: answer only if margin > 0 (no tuning; 0 is the model's own cut-off).
+- B. Guard: answer only if best distance < 1.0 and score > 0.3 (numbers picked from Step 6).
+- C. Per-chunk: `answer_per_chunk` asks each of the 3 chunks alone, keeps the highest score, then applies the no-answer check.
+Full output: results/step7_comparison_output.txt
+
+| Question | A. no-answer check | B. guard | C. per-chunk |
+|---|---|---|---|
+| Who founded Apple? | jobs, wozniak, wayne (+8.05) | same | same (chunk 2, +9.14) |
+| Where is Apple headquartered? | cupertino (+6.46) | same | apple park in cupertino (chunk 43, +5.25) |
+| When was the original Macintosh launched? | 1984 (+6.27) | same | 1984 (chunk 0, +7.49) |
+| Who designed Apple's first logo? | ron wayne (+12.92) | same | ron wayne (chunk 29, +12.96) |
+| Who filed a lawsuit against Apple in August 2020? | epic games (+7.65) | same | epic games (chunk 46, +8.06) |
+| When did Tim Cook step down as CEO? | november 1, 2011 (+0.10) WRONG | WRONG (same) | september 1, 2026 (chunk 24, +6.22) correct |
+| Who succeeded Tim Cook as CEO? | john ternus (+6.06) | same | I don't know (best: arthur levinson, -4.41) |
+| What is Apple's dress code? | I don't know (-9.21) | I don't know | I don't know |
+| How many vacation days do Apple employees get? | I don't know (-9.94) | I don't know | I don't know |
+| Who won the 2022 FIFA World Cup? | I don't know (-3.84) | I don't know | I don't know |
+| What is the boiling point of water? | I don't know (-15.83) | I don't know | I don't know |
+
+| Method | Answerable correct | Wrong answer given | Answerable refused | Unanswerable refused |
+|---|---|---|---|---|
+| Step 6 (no check) | 6/7 | 1 | 0 | 0/4 |
+| A. no-answer check | 6/7 | 1 (Tim Cook) | 0 | 4/4 |
+| B. guard | 6/7 | 1 (Tim Cook) | 0 | 4/4 |
+| C. per-chunk | 6/7 | 0 | 1 (Ternus) | 4/4 |
+
+Findings:
+- The no-answer check alone fixes all 4 unanswerable questions, with no tuning. Margins: answerable +6.06 to +12.92 (except the wrong Tim Cook answer, +0.10); unanswerable -3.84 to -15.83.
+- The guard gives exactly the same result as the no-answer check here, but its numbers were tuned on these questions. The no-answer check is preferred: it isn't fitted to this test set.
+- Neither A nor B catches the wrong Tim Cook answer. Its margin (+0.10) is just above 0, so it's a near-tie. A small positive margin is a warning sign.
+- Per-chunk fixes Tim Cook ("september 1, 2026", +6.22 from chunk 24) but loses Ternus: chunk 24 alone gives "john ternus" with only 0.336 and margin -0.99, so the model isn't sure without the surrounding chunks. C swaps a wrong answer for an "I don't know", which is the safer mistake.
+- Per-chunk scores are higher for wrong spans too (vacation: "110, 000" 0.390 per-chunk vs "half" 0.086 joined), because each chunk has fewer competing spans. So B's score > 0.3 can't be reused with per-chunk answers; C relies on the margin instead.
+- On these 11 questions, a combination would get everything right: use C, and if C says "I don't know" but the joined margin is clearly positive, use the joined answer (Tim Cook: C answers; Ternus: C refuses, joined +6.06 answers). This rule was designed after seeing the results, so it must be tested on new questions first. NOT implemented.
+
 ## Next
-- Add "no answer" handling: compare the best span score with the model's no-answer score (start and end both on the first token), the way SQuAD2 models are meant to be used. Re-run the test set.
-- Try a guard like first_rag's: best distance < 1.0 and score > 0.3. Then add new questions (not used to pick the numbers) to see if it holds.
-- Fix the Tim Cook case: score each retrieved chunk separately and keep the best answer, instead of one joined context. Check it doesn't break the other questions.
-- Ideas for later: try handle_impossible_answer for unanswerable questions; re-measure distances for mpnet before reusing any threshold; compare answers with first_rag.
+- Write a fresh set of questions (answerable and unanswerable, not seen before) and re-run Step 7 to see if A and C hold up.
+- Try the C + joined fallback idea on the fresh questions.
+- Ideas for later: compare answers with first_rag; try a larger top k (5) for per-chunk answering.

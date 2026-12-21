@@ -1,0 +1,84 @@
+# Output of rag.py Step 7 (no-answer check, guard, per-chunk), run 2026-12-21, saved article revision 1392411556
+# per chunk format: chunk: 'answer' score margin
+=== Step 7: no-answer check, guard, per-chunk ===
+
+--- ANSWERABLE ---
+
+Q: Who founded Apple?
+   joined:    'steve jobs, steve wozniak, and ronald wayne'  score 0.725  margin +8.05  best distance 0.668
+   per chunk: 0: 'steve jobs, steve wozniak, and ronald wayne' 0.834 +9.01 | 2: 'steve jobs, steve wozniak, and ronald wayne' 0.879 +9.14 | 3: 'mike markkula' 0.134 -4.02
+   A no-answer check -> steve jobs, steve wozniak, and ronald wayne
+   B guard           -> steve jobs, steve wozniak, and ronald wayne
+   C per-chunk       -> steve jobs, steve wozniak, and ronald wayne  (chunk 2, with no-answer check)
+
+Q: Where is Apple headquartered?
+   joined:    'cupertino'  score 0.328  margin +6.46  best distance 0.582
+   per chunk: 44: 'cork in the south of ireland' 0.049 +1.02 | 43: 'apple park in cupertino' 0.254 +5.25 | 45: 'shanghai' 0.049 -2.86
+   A no-answer check -> cupertino
+   B guard           -> cupertino
+   C per-chunk       -> apple park in cupertino  (chunk 43, with no-answer check)
+
+Q: When was the original Macintosh launched?
+   joined:    '1984'  score 0.897  margin +6.27  best distance 0.753
+   per chunk: 0: '1984' 0.864 +7.49 | 4: 'april 16, 1977' 0.587 +4.21 | 5: '1956' 0.412 -3.26
+   A no-answer check -> 1984
+   B guard           -> 1984
+   C per-chunk       -> 1984  (chunk 0, with no-answer check)
+
+Q: Who designed Apple's first logo?
+   joined:    'ron wayne'  score 0.992  margin +12.92  best distance 0.783
+   per chunk: 29: 'ron wayne' 0.991 +12.96 | 0: 'steve jobs, steve wozniak, and ronald wayne' 0.399 -0.37 | 2: 'wozniak' 0.938 +8.40
+   A no-answer check -> ron wayne
+   B guard           -> ron wayne
+   C per-chunk       -> ron wayne  (chunk 29, with no-answer check)
+
+Q: Who filed a lawsuit against Apple in August 2020?
+   joined:    'epic games'  score 0.991  margin +7.65  best distance 0.688
+   per chunk: 46: 'epic games' 0.990 +8.06 | 45: 'nokia' 0.842 -7.82 | 43: 'peter landsheft' 0.881 -6.65
+   A no-answer check -> epic games
+   B guard           -> epic games
+   C per-chunk       -> epic games  (chunk 46, with no-answer check)
+
+Q: When did Tim Cook step down as CEO?
+   joined:    'november 1, 2011'  score 0.408  margin +0.10  best distance 0.943
+   per chunk: 39: '2011 – 2026' 0.548 -1.38 | 24: 'september 1, 2026' 0.910 +6.22 | 41: 'november 1, 2011' 0.397 -11.12
+   A no-answer check -> november 1, 2011
+   B guard           -> november 1, 2011
+   C per-chunk       -> september 1, 2026  (chunk 24, with no-answer check)
+
+Q: Who succeeded Tim Cook as CEO?
+   joined:    'john ternus'  score 0.716  margin +6.06  best distance 0.777
+   per chunk: 39: 'arthur levinson' 0.407 -4.41 | 41: 'ron johnson' 0.358 -5.13 | 24: 'john ternus' 0.336 -0.99
+   A no-answer check -> john ternus
+   B guard           -> john ternus
+   C per-chunk       -> I don't know  (chunk 39, with no-answer check)
+
+--- UNANSWERABLE ---
+
+Q: What is Apple's dress code?
+   joined:    'corporate secrecy'  score 0.103  margin -9.21  best distance 1.078
+   per chunk: 42: 'corporate secrecy' 0.156 -8.14 | 41: 'specialists' 0.019 -6.91 | 32: '499 stores across 22 countries worldwide' 0.003 -14.96
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 42, with no-answer check)
+
+Q: How many vacation days do Apple employees get?
+   joined:    'half'  score 0.086  margin -9.94  best distance 0.936
+   per chunk: 41: '110, 000' 0.390 -7.58 | 62: '25' 0.009 -15.05 | 42: '123, 000' 0.040 -9.50
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 41, with no-answer check)
+
+Q: Who won the 2022 FIFA World Cup?
+   joined:    'apple tv'  score 0.261  margin -3.84  best distance 1.749
+   per chunk: 53: 'apple' 0.123 -13.50 | 23: 'apple tv' 0.355 -3.30 | 52: 'apple is a partner of product red' 0.008 -14.41
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 23, with no-answer check)
+
+Q: What is the boiling point of water?
+   joined:    'apple energy, llc is a wholly owned subsidiary of apple that sells solar energy.'  score 0.002  margin -15.83  best distance 1.817
+   per chunk: 22: 'iphone' 0.002 -16.91 | 54: 'apple energy = = = apple energy, llc is a wholly owned subsidiary of apple that sells solar energy.' 0.001 -17.76 | 59: 'macbook pro' 0.001 -17.97
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 22, with no-answer check)
