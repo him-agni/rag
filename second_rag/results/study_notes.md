@@ -24,11 +24,17 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - Trade-off vs first_rag's RecursiveCharacterTextSplitter: that one tries to split at paragraph/sentence/word breaks. This one cuts blindly at token 256, so chunks can start mid-sentence (chunk 1 starts with a comma).
 - tokenize -> convert_tokens_to_string is not a perfect round trip: text comes back lowercased (this tokenizer lowercases) and with spaces around punctuation ("wozniak ' s"). The original capitalisation is lost from the chunks.
 - The "sequence length is longer than ... 512" warning appears because the whole article is tokenized in one go. It only matters if that whole sequence is sent to the model, which never happens here.
-## 4. Embeddings with all-mpnet-base-v2 (to be filled in)
+## 4. Embeddings with all-mpnet-base-v2
+- An embedding turns a chunk of text into a list of numbers (a vector) so that texts with similar meaning get vectors that are close together.
+- all-mpnet-base-v2 gives 768 numbers per text; first_rag's all-MiniLM-L6-v2 gave 384. mpnet is bigger (438 MB vs about 90 MB), slower, and usually better at matching meaning.
+- `encode(chunks)` returns a 2-D array: one row per chunk, one column per dimension -> shape (64, 768).
+- The tokenizer from Step 2 and this model come from the same Hugging Face repo, so the 256-token chunks are measured in the model's own tokens and fit under its 384-token input limit.
+- IndexFlatL2 = "flat" (no clever structure, checks every vector) + "L2" (Euclidean distance: smaller = more similar). Exact and fast enough for a few thousand vectors.
+- Distances from mpnet are on a different scale than MiniLM's, so first_rag's threshold of 1.4 can't be reused without measuring again.
 ## 5. Extractive QA vs generative answers (to be filled in)
 - Generative (first_rag, flan-t5-small): writes new text, can make things up.
 - Extractive (this tutorial, roberta-base-squad2): can only select a span from the context, cannot invent, but cannot write a full sentence.
 - SQuAD2 models were trained on unanswerable questions, so they can return "no answer". The Hugging Face pipeline has a handle_impossible_answer option (not used by the tutorial; untested here).
 
 ## Next
-- Fill in sections 4 and 5 as Steps 3 to 5 are completed.
+- Fill in section 5 when Step 5 is done; add a retrieval section after Step 4.
