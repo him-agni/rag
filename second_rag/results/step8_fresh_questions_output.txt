@@ -1,0 +1,135 @@
+# Output of rag.py Step 8 (fresh questions), run 2026-12-21, saved article revision 1392411556
+# per chunk format: chunk: 'answer' score margin
+=== Step 8: fresh questions ===
+
+--- ANSWERABLE ---
+
+Q: When did Apple introduce the Apple Watch?
+   joined:    'september 9, 2014'  score 0.957  margin +12.26  best distance 0.783
+   per chunk: 22: 'september 9, 2014' 0.953 +12.42 | 21: 'september 9, 2014' 0.918 +8.39 | 23: 'march 2022' 0.206 -6.32
+   A no-answer check -> september 9, 2014
+   B guard           -> september 9, 2014
+   C per-chunk       -> september 9, 2014  (chunk 22, with no-answer check)
+   D C + fallback    -> september 9, 2014
+
+Q: When did Apple become a public company?
+   joined:    '2018'  score 0.905  margin +1.90  best distance 0.713
+   per chunk: 1: '2018' 0.932 +1.46 | 0: '1976' 0.314 -1.91 | 18: 'august 7, 2006' 0.607 -1.63
+   A no-answer check -> 2018
+   B guard           -> 2018
+   C per-chunk       -> 2018  (chunk 1, with no-answer check)
+   D C + fallback    -> 2018
+
+Q: Who replaced John Sculley as CEO?
+   joined:    'jean - louis gassee'  score 0.852  margin +3.07  best distance 0.977
+   per chunk: 7: 'jean - louis gassee' 0.921 +4.47 | 39: 'michael spindler' 0.598 -3.79 | 41: 'tim cook' 0.444 -4.89
+   A no-answer check -> jean - louis gassee
+   B guard           -> jean - louis gassee
+   C per-chunk       -> jean - louis gassee  (chunk 7, with no-answer check)
+   D C + fallback    -> jean - louis gassee
+
+Q: How much did Apple pay for Beats Electronics?
+   joined:    '$ 3 billion'  score 0.689  margin +7.14  best distance 0.774
+   per chunk: 21: '$ 3 billion' 0.744 +7.44 | 16: '2002' 0.157 -7.08 | 1: '2011' 0.007 -15.94
+   A no-answer check -> $ 3 billion
+   B guard           -> $ 3 billion
+   C per-chunk       -> $ 3 billion  (chunk 21, with no-answer check)
+   D C + fallback    -> $ 3 billion
+
+Q: What mixed-reality headset did Apple announce in June 2023?
+   joined:    'vision pro'  score 0.917  margin +6.21  best distance 0.823
+   per chunk: 23: 'vision pro' 0.702 +7.20 | 22: 'homepod' 0.415 -9.83 | 28: 'vision pro' 0.899 +5.18
+   A no-answer check -> vision pro
+   B guard           -> vision pro
+   C per-chunk       -> vision pro  (chunk 28, with no-answer check)
+   D C + fallback    -> vision pro
+
+Q: Where are Apple's European headquarters?
+   joined:    'china'  score 0.561  margin +3.60  best distance 0.604
+   per chunk: 44: 'cork in the south of ireland' 0.331 +4.43 | 43: 'china' 0.432 -1.90 | 45: 'london' 0.114 -0.68
+   A no-answer check -> china
+   B guard           -> china
+   C per-chunk       -> I don't know  (chunk 43, with no-answer check)
+   D C + fallback    -> china
+
+Q: How much did Microsoft invest in Apple in 1997?
+   joined:    '$ 150 million'  score 0.458  margin -9.31  best distance 0.760
+   per chunk: 14: '$ 150 million' 0.615 -11.94 | 11: 'microsoft released windows 95, which became a commercial success and further increased competitive pressure on apple.' 0.001 -19.65 | 13: 'gassee later disputed that the negotiations failed solely over price, stating that disagreements over his prospective role at apple also contributed to the breakdown.' 0.004 -17.52
+   A no-answer check -> I don't know
+   B guard           -> $ 150 million
+   C per-chunk       -> I don't know  (chunk 14, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: Which company did Apple acquire in 1997?
+   joined:    'next'  score 0.951  margin +7.33  best distance 0.646
+   per chunk: 14: 'power computing' 0.854 +9.30 | 13: 'next' 0.129 -3.38 | 0: 'next' 0.966 +6.08
+   A no-answer check -> next
+   B guard           -> next
+   C per-chunk       -> next  (chunk 0, with no-answer check)
+   D C + fallback    -> next
+
+Q: When did the first Apple Stores open?
+   joined:    '2002'  score 0.901  margin +10.72  best distance 0.776
+   per chunk: 31: 'may 2001' 0.604 +10.61 | 16: 'may' 0.742 +5.80 | 32: '2011' 0.086 -10.34
+   A no-answer check -> 2002
+   B guard           -> 2002
+   C per-chunk       -> may  (chunk 16, with no-answer check)
+   D C + fallback    -> may
+
+Q: When was the Apple II introduced?
+   joined:    '1977'  score 0.277  margin +1.87  best distance 0.672
+   per chunk: 3: 'april 16, 1977' 0.645 -1.78 | 4: '1979' 0.117 +0.61 | 0: '1983' 0.457 -7.19
+   A no-answer check -> 1977
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 3, with no-answer check)
+   D C + fallback    -> 1977
+
+--- UNANSWERABLE ---
+
+Q: What is Apple's parental leave policy?
+   joined:    'profit - sapping inventories'  score 0.042  margin -9.38  best distance 1.072
+   per chunk: 62: 'profit - sapping inventories' 0.041 -10.81 | 41: 'compensation policy for executives that does not include perks enjoyed by other ceos like country club fees or private use of company aircraft' 0.054 -9.08 | 1: '2011 for health reasons' 0.013 -14.54
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 41, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: What is the price of the iPhone 17?
+   joined:    '$ 467. 77'  score 0.041  margin -12.89  best distance 1.135
+   per chunk: 22: '$ 467. 77' 0.063 -14.36 | 61: 'large' 0.002 -17.08 | 26: "iphone = = = the iphone is apple ' s line of smartphones, which run the company ' s ios operating system." 0.002 -16.76
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 22, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: What is Apple's stock ticker symbol?
+   joined:    'vember 2025'  score 0.223  margin -4.16  best distance 0.896
+   per chunk: 0: 'apple inc.' 0.078 -3.18 | 1: 'apple pay' 0.010 -11.66 | 29: 'apple tree. it was replaced in 1977 by a rainbow - colored silhouette of an apple' 0.025 -11.99
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 0, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: When did Apple acquire Microsoft?
+   joined:    '1993'  score 0.148  margin -12.44  best distance 0.840
+   per chunk: 12: '1996' 0.120 -15.03 | 11: '1993' 0.045 -15.59 | 14: 'september 16. in august 1997' 0.090 -12.54
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 12, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: Who is the CEO of Tesla?
+   joined:    '##nus'  score 0.755  margin +3.79  best distance 1.139
+   per chunk: 39: '##nus' 0.716 +2.45 | 41: 'steve wozniak' 0.252 -9.34 | 56: 'tim cook' 0.450 -9.84
+   A no-answer check -> ##nus
+   B guard           -> I don't know
+   C per-chunk       -> ##nus  (chunk 39, with no-answer check)
+   D C + fallback    -> ##nus
+
+Q: How tall is Mount Everest?
+   joined:    '1. 1 - million - square - foot'  score 0.050  margin -10.33  best distance 1.874
+   per chunk: 44: 'sunnyvale, california, apple occupies the wolfe campus, which was completed in 2018 after the company acquired the office development during construction.' 0.001 -18.26 | 47: '2024' 0.002 -17.11 | 53: 'the users donating and that the payments may not be tax deductible' 0.007 -15.18
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 53, with no-answer check)
+   D C + fallback    -> I don't know
