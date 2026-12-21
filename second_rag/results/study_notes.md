@@ -38,10 +38,15 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - Neighbouring chunks often come back together (here 45 and 46) when the answer sits in one section that crossed a chunk boundary.
 - Close distances (0.718 to 0.740) mean the model can't tell the results apart much. A threshold can only be chosen by comparing these with distances for off-topic questions.
 
-## 5. Extractive QA vs generative answers (to be filled in)
+## 5. Extractive QA vs generative answers
 - Generative (first_rag, flan-t5-small): writes new text, can make things up.
 - Extractive (this tutorial, roberta-base-squad2): can only select a span from the context, cannot invent, but cannot write a full sentence.
-- SQuAD2 models were trained on unanswerable questions, so they can return "no answer". The Hugging Face pipeline has a handle_impossible_answer option (not used by the tutorial; untested here).
+- SQuAD2 models were trained on unanswerable questions, so they can return "no answer". The Hugging Face pipeline had a handle_impossible_answer option for this; with the pipeline gone (transformers 5.x), it would have to be added to `answer_question` by hand (compare the span score with the score of the special start token, which is how the model says "no answer").
+- How an extractive model answers: it reads question + context together and gives every context token two scores, "answer starts here" and "answer ends here". The answer is the span between the best start and end. It never writes new words.
+- Context longer than the model's limit (384 tokens here, 512 max for roberta) is split into overlapping windows; each window is scored and the best span overall wins. 3 chunks of 256 mpnet tokens -> 3 windows.
+- The score (0 to 1) is start probability x end probability. It compares spans with each other; it is not a guarantee the answer is right.
+- Limits seen in Step 5: one short span only (can't list several lawsuits), lowercase output, and a vague topic-style question gives a partial answer.
+- Pipelines are convenience wrappers. When a library removes one (as transformers 5.x did here), the same steps can be written with the tokenizer and model directly.
 
 ## Next
-- Fill in section 5 when Step 5 is done.
+- All tutorial steps covered. Add sections for new experiments (more questions, "no answer" handling, threshold for mpnet) as they happen.
