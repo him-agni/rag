@@ -82,9 +82,33 @@ Findings:
 - Chunk text still includes Wikipedia section markers ("= = = litigation = = =", "= = = offices = = ="). They come from the article's "=== Heading ===" lines. Chunk 43 runs past its section into "Offices", so part of it is off-topic.
 - Run note: one earlier attempt crashed at `wikipedia.page(...)` with `JSONDecodeError: Expecting value` because Wikipedia returned an error page instead of JSON (most likely rate limiting from repeated runs). Re-running worked. Not a code bug.
 
-## Step 5 - Extractive question answering (to do)
+## Step 5 - Extractive question answering (done)
+Code: `deepset/roberta-base-squad2` loaded with `AutoTokenizer` + `AutoModelForQuestionAnswering`, and a hand-written `answer_question(question, context)` in place of the tutorial's pipeline (tutorial's Step 4).
+
+Why not the tutorial's code: transformers 5.20.2 no longer has `pipeline("question-answering")`. "question-answering" is missing from `SUPPORTED_TASKS` and `QuestionAnsweringPipeline` can't be imported. This was the risk flagged in Step 0. `answer_question` does the pipeline's job by hand:
+1. Tokenize question + context into windows of at most 384 tokens, 128-token overlap (`truncation="only_second"`, `return_overflowing_tokens=True`). The 3 joined chunks made 3 windows.
+2. The model gives every token a start score and an end score.
+3. Ignore tokens outside the context (question, special tokens, padding), turn scores into probabilities (softmax).
+4. Try the top 20 starts x top 20 ends, keep pairs with end >= start and at most 30 tokens; score = start prob x end prob.
+5. Return the highest-scoring span, cut from the original context using the character offsets.
+
+| Question | Answer | Score |
+|---|---|---|
+| Legal Cases Against Apple Computers | epic games | 0.393 |
+
+Screenshot: screenshots/step5_legal_answer.png
+
+Findings:
+- The pipeline runs end to end: load -> chunk -> embed -> index -> retrieve -> answer.
+- Same answer and score as the test run before adding the code to rag.py, so the result is repeatable (as long as the article doesn't change).
+- "epic games" is correct but partial: chunk 46 says Epic Games filed a lawsuit against Apple in 2020. The retrieved chunks name many other cases (Samsung, Microsoft, Nokia, Ericsson, EU fine). An extractive model can only return one short span, so it can't list them.
+- The question is really a topic phrase, not a question. The model has to guess what kind of span is wanted; a direct question ("Who filed a lawsuit against Apple in 2020?") should give a clearer answer and score.
+- Different from the tutorial's "siri assistant violated user privacy": the article has changed since February 2025, so the retrieved chunks are different.
+- Score 0.393 = the model's confidence in this span compared with other spans in the same window. Moderate, not high.
+- The answer is lowercase because the chunks are lowercase (Step 2).
+
 
 ## Next
-- Step 5: join the 3 retrieved chunks into one context and run deepset/roberta-base-squad2 (question-answering pipeline). Print the answer and its score. Compare with the tutorial's "siri assistant violated user privacy".
+- Tutorial complete. Next: ask several real questions (answerable and off-topic) and record answer, score and top-3 distances for each.
 - Consider saving the article to a local file after the first fetch, so runs don't depend on Wikipedia and the text stays fixed between runs.
 - Ideas for later: try handle_impossible_answer for unanswerable questions; re-measure distances for mpnet before reusing any threshold; compare answers with first_rag.
