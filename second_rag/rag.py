@@ -44,3 +44,17 @@ print(chunks[0])
 print("--- Chunk 1 ---")
 print(chunks[1])
 
+# Step 3: Embed the chunks and build a FAISS index
+from sentence_transformers import SentenceTransformer
+import faiss
+import numpy as np
+
+embedding_model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
+embeddings = embedding_model.encode(chunks)
+
+dimension = embeddings.shape[1]
+index = faiss.IndexFlatL2(dimension)
+index.add(np.array(embeddings))
+
+print("\nEmbeddings shape:", embeddings.shape)
+print("Vectors in index:", index.ntotal)
