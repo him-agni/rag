@@ -63,9 +63,28 @@ Findings:
 - The same HF_TOKEN warning appeared again: harmless.
 - IndexFlatL2 compares the question against every one of the 64 vectors (exact search, no approximation). Fine at this size.
 
-## Step 4 - Retrieval, top 3 (to do)
+## Step 4 - Retrieval, top 3 (done)
+Code: `query = "Legal Cases Against Apple Computers"` (the tutorial's example, set in code instead of `input()`), `index.search(..., k=3)`. Added over the tutorial: prints chunk number and distance for each result.
+
+| Rank | Chunk | Distance | What the chunk covers |
+|---|---|---|---|
+| 1 | 45 | 0.718 | Start of the "Litigation" section: Apple v. Samsung, Apple v. Microsoft, patent trolls, Nokia suit (2016) |
+| 2 | 46 | 0.736 | Rest of "Litigation": ITC investigation (2017), Epic Games (2020), Ericsson (2022), EU Digital Markets Act fine (2025), UK £2 billion claim (2026) |
+| 3 | 43 | 0.740 | "Criticism and controversies": anti-competitive behaviour, PRISM, $250 million shareholder lawsuit over delays to Siri AI upgrades (settled May 2026) |
+
+Screenshots: screenshots/step4_legal_rank1_chunk45.png, step4_legal_rank2_chunk46.png, step4_legal_rank3_chunk43.png
+
+Findings:
+- Retrieval works: all 3 chunks are about lawsuits or legal disputes. None is off-topic.
+- Chunks 45 and 46 are neighbours: chunk 46 starts with the 20-token overlap from the end of chunk 45 ("...the latter ' s products infringe on nokia ' s patents. most recently, in november"). The litigation section crossed a chunk boundary, and top 3 caught both halves.
+- The three distances are very close (0.718 to 0.740, spread 0.022). The model sees them as about equally relevant. That gives no information yet about where a threshold should go: an off-topic question is needed for comparison.
+- Rank 3 mentions a Siri lawsuit, but it is about delayed AI upgrades, not the tutorial's "siri assistant violated user privacy". The article has changed since the tutorial was written (Feb 2025), so the Step 5 answer may differ.
+- Chunk text still includes Wikipedia section markers ("= = = litigation = = =", "= = = offices = = ="). They come from the article's "=== Heading ===" lines. Chunk 43 runs past its section into "Offices", so part of it is off-topic.
+- Run note: one earlier attempt crashed at `wikipedia.page(...)` with `JSONDecodeError: Expecting value` because Wikipedia returned an error page instead of JSON (most likely rate limiting from repeated runs). Re-running worked. Not a code bug.
+
 ## Step 5 - Extractive question answering (to do)
 
 ## Next
-- Step 4: embed a question, search the index for the top 3 chunks, and print them with their distances. Use the tutorial's example question "Legal Cases Against Apple Computers".
+- Step 5: join the 3 retrieved chunks into one context and run deepset/roberta-base-squad2 (question-answering pipeline). Print the answer and its score. Compare with the tutorial's "siri assistant violated user privacy".
+- Consider saving the article to a local file after the first fetch, so runs don't depend on Wikipedia and the text stays fixed between runs.
 - Ideas for later: try handle_impossible_answer for unanswerable questions; re-measure distances for mpnet before reusing any threshold; compare answers with first_rag.
