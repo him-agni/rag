@@ -124,23 +124,31 @@ def answer_question(question, context, max_answer_tokens=30):
 
     # For each window, find the most likely start/end pair inside the context
     best_answer, best_score = "", 0.0
+    # No-answer check (Step 7): SQuAD2 models say "no answer" by pointing start and end
+    # at the first token. Compare that raw score (logit) with the best real span's.
+    best_span_logit, null_logit = float("-inf"), float("inf")
     for w in range(len(offsets)):
+        start_logits, end_logits = outputs.start_logits[w], outputs.end_logits[w]
+        null_logit = min(null_logit, (start_logits[0] + end_logits[0]).item())
         in_context = torch.tensor([s == 1 for s in inputs.sequence_ids(w)])
-        start_probs = torch.softmax(outputs.start_logits[w].masked_fill(~in_context, float("-inf")), dim=-1)
-        end_probs = torch.softmax(outputs.end_logits[w].masked_fill(~in_context, float("-inf")), dim=-1)
+        start_probs = torch.softmax(start_logits.masked_fill(~in_context, float("-inf")), dim=-1)
+        end_probs = torch.softmax(end_logits.masked_fill(~in_context, float("-inf")), dim=-1)
         for s in torch.topk(start_probs, 20).indices.tolist():
             for e in torch.topk(end_probs, 20).indices.tolist():
                 if not in_context[s] or not in_context[e] or e < s or e - s + 1 > max_answer_tokens:
                     continue
+                best_span_logit = max(best_span_logit, (start_logits[s] + end_logits[e]).item())
                 score = (start_probs[s] * end_probs[e]).item()
                 if score > best_score:
                     best_score = score
                     best_answer = context[offsets[w][s][0]:offsets[w][e][1]]
-    return best_answer, best_score
+    # margin > 0: the model prefers a real answer; margin < 0: it prefers "no answer"
+    margin = best_span_logit - null_logit
+    return best_answer, best_score, margin
 
 
 context = " ".join(retrieved_chunks)
-answer, score = answer_question(query, context)
+answer, score, margin = answer_question(query, context)
 print("\nAnswer:", answer)
 print(f"Score: {score:.3f}")
 
@@ -168,7 +176,7 @@ for label, questions in [("ANSWERABLE", answerable), ("UNANSWERABLE", unanswerab
     print(f"\n--- {label} ---")
     for question in questions:
         idx, dist = retrieve(question)
-        answer, score = answer_question(question, " ".join(chunks[i] for i in idx))
+        answer, score, margin = answer_question(question, " ".join(chunks[i] for i in idx))
         print(f"\nQ: {question}")
         print(f"   chunks {[int(i) for i in idx]}, distances {', '.join(f'{d:.3f}' for d in dist)}")
         print(f"   answer: {answer}  (score {score:.3f})")
