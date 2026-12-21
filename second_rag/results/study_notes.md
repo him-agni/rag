@@ -31,10 +31,17 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - The tokenizer from Step 2 and this model come from the same Hugging Face repo, so the 256-token chunks are measured in the model's own tokens and fit under its 384-token input limit.
 - IndexFlatL2 = "flat" (no clever structure, checks every vector) + "L2" (Euclidean distance: smaller = more similar). Exact and fast enough for a few thousand vectors.
 - Distances from mpnet are on a different scale than MiniLM's, so first_rag's threshold of 1.4 can't be reused without measuring again.
+## 4b. Retrieval (top-k search)
+- The question goes through the same embedding model as the chunks, so it becomes a 768-number vector in the same space.
+- `index.search(query_vector, k)` returns two arrays: `distances` (how far each match is, smallest first) and `indices` (which chunk number it is).
+- Top-k is fixed: you always get k chunks back, even if none of them is relevant. That's why first_rag needed a distance threshold.
+- Neighbouring chunks often come back together (here 45 and 46) when the answer sits in one section that crossed a chunk boundary.
+- Close distances (0.718 to 0.740) mean the model can't tell the results apart much. A threshold can only be chosen by comparing these with distances for off-topic questions.
+
 ## 5. Extractive QA vs generative answers (to be filled in)
 - Generative (first_rag, flan-t5-small): writes new text, can make things up.
 - Extractive (this tutorial, roberta-base-squad2): can only select a span from the context, cannot invent, but cannot write a full sentence.
 - SQuAD2 models were trained on unanswerable questions, so they can return "no answer". The Hugging Face pipeline has a handle_impossible_answer option (not used by the tutorial; untested here).
 
 ## Next
-- Fill in section 5 when Step 5 is done; add a retrieval section after Step 4.
+- Fill in section 5 when Step 5 is done.
