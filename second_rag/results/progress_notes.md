@@ -7,7 +7,7 @@ No API keys. Knowledge source is a live Wikipedia article. Reuses the venv in fi
 
 | Stage | first_rag | second_rag (this tutorial) |
 |---|---|---|
-| Source | local my_knowledge.txt (421 chars) | one Wikipedia article (`wikipedia` library) |
+| Source | local my_knowledge.txt (421 chars) | one Wikipedia article (`wikipedia` library), saved to data/apple_inc.txt after the first fetch |
 | Chunking | characters, RecursiveCharacterTextSplitter 190/20 | tokens, 256-token windows, 20-token overlap |
 | Embedding | all-MiniLM-L6-v2 (384 dims) | sentence-transformers/all-mpnet-base-v2 (768 dims) |
 | Index | FAISS IndexFlatL2, top 2 | FAISS IndexFlatL2, top 3 |
@@ -107,8 +107,43 @@ Findings:
 - Score 0.393 = the model's confidence in this span compared with other spans in the same window. Moderate, not high.
 - The answer is lowercase because the chunks are lowercase (Step 2).
 
+## Saved article (done)
+- Step 1 now reads `data/apple_inc.txt` if it exists; otherwise it fetches from Wikipedia and saves the file. Delete the file to get a fresh copy.
+- Why: Wikipedia failed twice with `JSONDecodeError` (error page instead of data), and the article had already changed once (74,017 -> 74,185 chars). With a saved copy, runs don't depend on Wikipedia and results stay comparable.
+- Saved copy: revision 1392411556, 74,185 characters, the same text as Steps 2 to 5. Re-run gave the same 15,083 tokens, 64 chunks, chunks 45/46/43 at 0.718/0.736/0.740, and "epic games" at 0.393.
+- The fetch branch now also catches `ValueError` (JSONDecodeError) and prints "Wait a minute and run again" instead of a traceback.
+- Text is Wikipedia content (CC BY-SA 4.0), source: https://en.wikipedia.org/wiki/Apple_Inc.
+
+## Step 6 - Test set of questions (done)
+Code: Step 4 is now a `retrieve(question, k=3)` function. Step 6 loops over 7 answerable and 4 unanswerable questions and prints chunks, distances, answer and score.
+Full output: results/step6_test_set_output.txt
+
+| Question | Expected | Chunks | Distances | Answer | Score | Verdict |
+|---|---|---|---|---|---|---|
+| Who founded Apple? | Jobs, Wozniak, Wayne | 0, 2, 3 | 0.668, 0.892, 0.895 | steve jobs, steve wozniak, and ronald wayne | 0.725 | correct |
+| Where is Apple headquartered? | Cupertino, California | 44, 43, 45 | 0.582, 0.650, 0.735 | cupertino | 0.328 | correct |
+| When was the original Macintosh launched? | January 24, 1984 | 0, 4, 5 | 0.753, 0.800, 0.839 | 1984 | 0.897 | correct, partial (year only) |
+| Who designed Apple's first logo? | Ron Wayne | 29, 0, 2 | 0.783, 0.828, 0.970 | ron wayne | 0.992 | correct |
+| Who filed a lawsuit against Apple in August 2020? | Epic Games | 46, 45, 43 | 0.688, 0.734, 0.846 | epic games | 0.991 | correct |
+| When did Tim Cook step down as CEO? | September 1, 2026 | 39, 24, 41 | 0.943, 0.961, 1.095 | november 1, 2011 | 0.408 | WRONG |
+| Who succeeded Tim Cook as CEO? | John Ternus | 39, 41, 24 | 0.777, 1.000, 1.030 | john ternus | 0.716 | correct |
+| What is Apple's dress code? | (not in article) | 42, 41, 32 | 1.078, 1.082, 1.105 | corporate secrecy | 0.103 | made-up answer |
+| How many vacation days do Apple employees get? | (not in article) | 41, 62, 42 | 0.936, 0.999, 1.057 | half | 0.086 | made-up answer |
+| Who won the 2022 FIFA World Cup? | (off-topic) | 53, 23, 52 | 1.749, 1.755, 1.792 | apple tv | 0.261 | made-up answer |
+| What is the boiling point of water? | (off-topic) | 22, 54, 59 | 1.817, 1.865, 1.880 | apple energy, llc is a wholly owned subsidiary... | 0.002 | made-up answer |
+
+Findings:
+- Answerable: 6 of 7 correct (one partial: "1984" instead of "January 24, 1984").
+- Unanswerable: 0 of 4 handled. The model always returns some span, because `answer_question` has no "no answer" option yet.
+- The Tim Cook miss is an extraction problem, not a retrieval problem. Chunk 24 holds "on september 1, 2026, tim cook stepped down as ceo" and was retrieved (rank 2). Asked against each chunk alone: chunk 24 -> "september 1, 2026" (0.910), chunk 39 -> "2011 - 2026" (0.548), chunk 41 -> "november 1, 2011" (0.397, Ron Johnson leaving his role). Joined together, the wrong one won. Likely cause: the score is a softmax inside each 384-token window, so the correct span shares its window with the "2011 - 2026" near-miss and loses probability, while the wrong span sits in a window with less competition. Scores from different windows aren't truly comparable.
+- Distances: answerable best = 0.582 to 0.943. Off-topic best = 1.749 and 1.817 (far away, easy to block). Near-topic unanswerable: dress code 1.078, but vacation 0.936, which is closer than the answerable Tim Cook question (0.943). Distance alone can't separate questions that sound like they belong to the company.
+- QA scores: correct answers 0.328 to 0.992; unanswerable 0.002 to 0.261. They don't overlap here, but the gap is small: FIFA (0.261) vs Cupertino (0.328). The wrong Tim Cook answer (0.408) scored higher than the correct Cupertino one, so score alone can't catch wrong answers.
+- On these 11 questions, "best distance < 1.0 AND score > 0.3" would accept all 7 answerable and reject all 4 unanswerable (vacation fails on score, FIFA fails on distance). Only 11 questions, so this is tuned to them, like first_rag's 1.4. NOT implemented yet.
+- Distances are on a different scale from first_rag's (different model and documents, so only a rough comparison): answerable best here 0.58 to 0.94 vs 0.78 to 1.22 there. first_rag's 1.4 would let the near-topic unanswerable questions through (dress code 1.078, vacation 0.936).
+
 
 ## Next
-- Tutorial complete. Next: ask several real questions (answerable and off-topic) and record answer, score and top-3 distances for each.
-- Consider saving the article to a local file after the first fetch, so runs don't depend on Wikipedia and the text stays fixed between runs.
+- Add "no answer" handling: compare the best span score with the model's no-answer score (start and end both on the first token), the way SQuAD2 models are meant to be used. Re-run the test set.
+- Try a guard like first_rag's: best distance < 1.0 and score > 0.3. Then add new questions (not used to pick the numbers) to see if it holds.
+- Fix the Tim Cook case: score each retrieved chunk separately and keep the best answer, instead of one joined context. Check it doesn't break the other questions.
 - Ideas for later: try handle_impossible_answer for unanswerable questions; re-measure distances for mpnet before reusing any threshold; compare answers with first_rag.

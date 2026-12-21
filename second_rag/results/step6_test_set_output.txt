@@ -1,0 +1,50 @@
+# Output of rag.py Step 6 (test set), run 2026-12-21, article revision 1392411556 (74,185 chars, 64 chunks)
+=== Test set ===
+
+--- ANSWERABLE ---
+
+Q: Who founded Apple?
+   chunks [0, 2, 3], distances 0.668, 0.892, 0.895
+   answer: steve jobs, steve wozniak, and ronald wayne  (score 0.725)
+
+Q: Where is Apple headquartered?
+   chunks [44, 43, 45], distances 0.582, 0.650, 0.735
+   answer: cupertino  (score 0.328)
+
+Q: When was the original Macintosh launched?
+   chunks [0, 4, 5], distances 0.753, 0.800, 0.839
+   answer: 1984  (score 0.897)
+
+Q: Who designed Apple's first logo?
+   chunks [29, 0, 2], distances 0.783, 0.828, 0.970
+   answer: ron wayne  (score 0.992)
+
+Q: Who filed a lawsuit against Apple in August 2020?
+   chunks [46, 45, 43], distances 0.688, 0.734, 0.846
+   answer: epic games  (score 0.991)
+
+Q: When did Tim Cook step down as CEO?
+   chunks [39, 24, 41], distances 0.943, 0.961, 1.095
+   answer: november 1, 2011  (score 0.408)
+
+Q: Who succeeded Tim Cook as CEO?
+   chunks [39, 41, 24], distances 0.777, 1.000, 1.030
+   answer: john ternus  (score 0.716)
+
+--- UNANSWERABLE ---
+
+Q: What is Apple's dress code?
+   chunks [42, 41, 32], distances 1.078, 1.082, 1.105
+   answer: corporate secrecy  (score 0.103)
+
+Q: How many vacation days do Apple employees get?
+   chunks [41, 62, 42], distances 0.936, 0.999, 1.057
+   answer: half  (score 0.086)
+
+Q: Who won the 2022 FIFA World Cup?
+   chunks [53, 23, 52], distances 1.749, 1.755, 1.792
+   answer: apple tv  (score 0.261)
+
+Q: What is the boiling point of water?
+   chunks [22, 54, 59], distances 1.817, 1.865, 1.880
+   answer: apple energy, llc is a wholly owned subsidiary of apple that sells solar energy.  (score 0.002)
