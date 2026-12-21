@@ -68,5 +68,15 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - Two kinds of mistakes: a wrong answer (bad: the user trusts it) and a wrong "I don't know" (annoying but safe). Per-chunk traded one wrong answer for one wrong refusal.
 - Any rule designed after seeing the results (like "per-chunk, fall back to joined") must be checked on fresh questions.
 
+## 8. Fresh questions and overfitting
+- A test set used to choose rules becomes part of the tuning. Results on it look better than they really are. Here D went from 11/11 on the questions it was designed from to 5/10 on fresh ones.
+- Fix the rule before running the fresh set and write expected answers first. Otherwise it's easy to explain away failures.
+- Two failure stages, two different fixes:
+  - Retrieval miss: the chunk with the answer isn't in the top k (here ranks 8 and 10). Answering tricks can't help; fix chunking, the embedding model or k.
+  - Extraction miss: the right chunk is retrieved but the model picks another span (Cork -> "china", May 2001 -> "2002"). Fix how the answer is chosen.
+- Retrieval can be "fooled" by a chunk that shares the question's words but not its meaning: "public company" matched "first publicly traded us company valued at over $1 trillion".
+- Confident wrong answers exist: "jean - louis gassee" scored 0.852 with margin +3.07. Score and margin measure how sure the model is, not whether it's right.
+- Token-window chunking can cut words in half ("ter" + "##nus"). The "##" piece then shows up as text in the chunk and can even become an answer.
+
 ## Next
 - All tutorial steps covered. Add sections for new experiments (more questions, "no answer" handling, threshold for mpnet) as they happen.
