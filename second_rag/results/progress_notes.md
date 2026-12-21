@@ -47,10 +47,25 @@ Findings:
 - Warning "Token indices sequence length is longer than the specified maximum (15083 > 512)" is harmless here: the whole article is only tokenized, never fed to a model. Each 256-token chunk is under the limit.
 - Warning about unauthenticated HF Hub requests (no HF_TOKEN) is also harmless: it only affects download speed and rate limits.
 
-## Step 3 - Embeddings + FAISS index (to do)
+## Step 3 - Embeddings + FAISS index (done)
+Code: `SentenceTransformer("sentence-transformers/all-mpnet-base-v2")`, `encode(chunks)`, `faiss.IndexFlatL2(768)`, `index.add(...)` (tutorial's Step 2).
+
+| Check | Expected | Result |
+|---|---|---|
+| Embeddings shape | (64, 768) | (64, 768) |
+| Vectors in index | 64 | 64 |
+
+Screenshot: screenshots/step3_embeddings_index.png
+
+Findings:
+- One 768-number vector per chunk, all 64 chunks stored in the index. Twice the size of first_rag's MiniLM vectors (384).
+- First run downloaded the mpnet model: model.safetensors is 438 MB (the tokenizer files from Step 2 were under 1 MB). Later runs load it from the local Hugging Face cache.
+- The same HF_TOKEN warning appeared again: harmless.
+- IndexFlatL2 compares the question against every one of the 64 vectors (exact search, no approximation). Fine at this size.
+
 ## Step 4 - Retrieval, top 3 (to do)
 ## Step 5 - Extractive question answering (to do)
 
 ## Next
-- Step 3: embed the 64 chunks with all-mpnet-base-v2 and build a FAISS IndexFlatL2. Check the embeddings shape is (64, 768) and index.ntotal is 64.
+- Step 4: embed a question, search the index for the top 3 chunks, and print them with their distances. Use the tutorial's example question "Legal Cases Against Apple Computers".
 - Ideas for later: try handle_impossible_answer for unanswerable questions; re-measure distances for mpnet before reusing any threshold; compare answers with first_rag.
