@@ -58,3 +58,17 @@ index.add(np.array(embeddings))
 
 print("\nEmbeddings shape:", embeddings.shape)
 print("Vectors in index:", index.ntotal)
+
+# Step 4: Retrieve the top 3 chunks for a question
+query = "Legal Cases Against Apple Computers"
+query_embedding = embedding_model.encode([query])
+
+k = 3
+distances, indices = index.search(np.array(query_embedding), k)
+retrieved_chunks = [chunks[i] for i in indices[0]]
+
+print("\nQuestion:", query)
+for rank, (i, d) in enumerate(zip(indices[0], distances[0]), start=1):
+    print(f"\n--- Rank {rank}: chunk {i}, distance {d:.3f} ---")
+    print(chunks[i])
+
