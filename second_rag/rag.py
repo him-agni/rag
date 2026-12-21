@@ -15,3 +15,32 @@ except wikipedia.PageError:
 print("Title:", page.title)
 print("Characters loaded:", len(document))
 print(document[:500])
+
+# Step 2: Split the document into token-based chunks
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-mpnet-base-v2")
+
+
+def chunk_text(text, chunk_size=256, overlap=20):
+    tokens = tokenizer.tokenize(text)
+    chunks = []
+    start = 0
+    while start < len(tokens):
+        end = min(start + chunk_size, len(tokens))
+        chunks.append(tokenizer.convert_tokens_to_string(tokens[start:end]))
+        if end == len(tokens):
+            break
+        start = end - overlap
+    return chunks
+
+
+chunks = chunk_text(document)
+
+print("\nTotal tokens:", len(tokenizer.tokenize(document)))
+print("Number of chunks:", len(chunks))
+print("--- Chunk 0 ---")
+print(chunks[0])
+print("--- Chunk 1 ---")
+print(chunks[1])
+
