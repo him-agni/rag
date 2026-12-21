@@ -48,5 +48,13 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - Limits seen in Step 5: one short span only (can't list several lawsuits), lowercase output, and a vague topic-style question gives a partial answer.
 - Pipelines are convenience wrappers. When a library removes one (as transformers 5.x did here), the same steps can be written with the tokenizer and model directly.
 
+## 6. Testing a RAG pipeline with a question set
+- Use two groups: answerable (the answer is in the document; write the expected answer down first) and unanswerable. Split unanswerable into near-topic ("What is Apple's dress code?") and off-topic ("Who won the World Cup?"). Near-topic ones are the hard ones.
+- Record, for every question: retrieved chunk numbers, distances, answer, score, verdict. Then check which stage failed: retrieval (right chunk not in the top k) or extraction (right chunk retrieved, wrong span picked).
+- Keep the document fixed (saved file) so a change in results comes from a code change, not from Wikipedia being edited.
+- Two signals for "don't answer": retrieval distance (is anything in the document close to the question?) and QA score (how sure is the model about the span?). Off-topic questions are far in distance; near-topic ones can be as close as real questions, so distance alone isn't enough.
+- A QA score is relative: softmax over the spans inside one window. A wrong answer alone in a window can look confident, and a right answer next to a near-miss can look unsure. So a score threshold helps but can't catch every wrong answer.
+- Any threshold picked from a small test set is tuned to those questions. Check it on new questions before trusting it.
+
 ## Next
 - All tutorial steps covered. Add sections for new experiments (more questions, "no answer" handling, threshold for mpnet) as they happen.
