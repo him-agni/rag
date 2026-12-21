@@ -72,3 +72,52 @@ for rank, (i, d) in enumerate(zip(indices[0], distances[0]), start=1):
     print(f"\n--- Rank {rank}: chunk {i}, distance {d:.3f} ---")
     print(chunks[i])
 
+# Step 5: Answer the question with an extractive QA model
+# transformers 5.x removed pipeline("question-answering"), so this does its job by hand.
+import torch
+from transformers import AutoModelForQuestionAnswering
+
+qa_model_name = "deepset/roberta-base-squad2"
+qa_tokenizer = AutoTokenizer.from_pretrained(qa_model_name)
+qa_model = AutoModelForQuestionAnswering.from_pretrained(qa_model_name)
+
+
+def answer_question(question, context, max_answer_tokens=30):
+    # Split question + context into windows of at most 384 tokens (128 overlap)
+    inputs = qa_tokenizer(
+        question,
+        context,
+        truncation="only_second",
+        max_length=384,
+        stride=128,
+        return_overflowing_tokens=True,
+        return_offsets_mapping=True,
+        padding=True,
+        return_tensors="pt",
+    )
+    offsets = inputs.pop("offset_mapping")
+    inputs.pop("overflow_to_sample_mapping")
+    with torch.no_grad():
+        outputs = qa_model(**inputs)
+
+    # For each window, find the most likely start/end pair inside the context
+    best_answer, best_score = "", 0.0
+    for w in range(len(offsets)):
+        in_context = torch.tensor([s == 1 for s in inputs.sequence_ids(w)])
+        start_probs = torch.softmax(outputs.start_logits[w].masked_fill(~in_context, float("-inf")), dim=-1)
+        end_probs = torch.softmax(outputs.end_logits[w].masked_fill(~in_context, float("-inf")), dim=-1)
+        for s in torch.topk(start_probs, 20).indices.tolist():
+            for e in torch.topk(end_probs, 20).indices.tolist():
+                if not in_context[s] or not in_context[e] or e < s or e - s + 1 > max_answer_tokens:
+                    continue
+                score = (start_probs[s] * end_probs[e]).item()
+                if score > best_score:
+                    best_score = score
+                    best_answer = context[offsets[w][s][0]:offsets[w][e][1]]
+    return best_answer, best_score
+
+
+context = " ".join(retrieved_chunks)
+answer, score = answer_question(query, context)
+print("\nAnswer:", answer)
+print(f"Score: {score:.3f}")
