@@ -16,7 +16,14 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - The `print(document[:500])` slice ends mid-word ("Apple is one of the Big"). That is just the slice, not a loading problem.
 - The knowledge base is whatever the article says today. Wikipedia changes, so the character count and some facts can differ between runs.
 
-## 3. Token-based chunking (to be filled in)
+## 3. Token-based chunking
+- A token is the unit a model reads: a whole word, a piece of a word ("profitability" -> "profit" + "##ability"), or punctuation. The "##" marks a piece that continues the previous word.
+- Why chunk by tokens, not characters: models have a token limit (all-mpnet-base-v2 embeds up to 384 tokens; the tokenizer reports 512). Counting tokens guarantees each chunk fits. A character count can't, because the number of tokens per character varies.
+- The sliding window: take 256 tokens, then step forward 236 (256 - 20), so neighbouring chunks share 20 tokens. Number of chunks is about (total - 256) / 236 + 1, rounded up: 15,083 tokens -> 64 chunks.
+- Overlap is a safety net: a sentence cut at a chunk boundary still appears whole (or nearly) in one of the two chunks.
+- Trade-off vs first_rag's RecursiveCharacterTextSplitter: that one tries to split at paragraph/sentence/word breaks. This one cuts blindly at token 256, so chunks can start mid-sentence (chunk 1 starts with a comma).
+- tokenize -> convert_tokens_to_string is not a perfect round trip: text comes back lowercased (this tokenizer lowercases) and with spaces around punctuation ("wozniak ' s"). The original capitalisation is lost from the chunks.
+- The "sequence length is longer than ... 512" warning appears because the whole article is tokenized in one go. It only matters if that whole sequence is sent to the model, which never happens here.
 ## 4. Embeddings with all-mpnet-base-v2 (to be filled in)
 ## 5. Extractive QA vs generative answers (to be filled in)
 - Generative (first_rag, flan-t5-small): writes new text, can make things up.
@@ -24,4 +31,4 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - SQuAD2 models were trained on unanswerable questions, so they can return "no answer". The Hugging Face pipeline has a handle_impossible_answer option (not used by the tutorial; untested here).
 
 ## Next
-- Fill in sections 2 to 5 as each step is completed.
+- Fill in sections 4 and 5 as Steps 3 to 5 are completed.
