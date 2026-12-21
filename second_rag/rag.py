@@ -203,18 +203,56 @@ def show(answer, ok):
     return answer if ok else "I don't know"
 
 
-print("\n=== Step 7: no-answer check, guard, per-chunk ===")
-for label, questions in [("ANSWERABLE", answerable), ("UNANSWERABLE", unanswerable)]:
-    print(f"\n--- {label} ---")
-    for question in questions:
-        idx, dist = retrieve(question)
-        answer, score, margin = answer_question(question, " ".join(chunks[i] for i in idx))
-        (c_answer, c_score, c_margin, c_chunk), per_chunk = answer_per_chunk(question, idx)
-        guard_ok = dist[0] < MAX_DISTANCE and score > MIN_SCORE
+# D (added in Step 8, rule fixed before testing on fresh questions):
+#    use C; if C says "I don't know" but the joined margin is > 0, use the joined answer.
+def compare(title, groups):
+    print(f"\n=== {title} ===")
+    for label, questions in groups:
+        print(f"\n--- {label} ---")
+        for question in questions:
+            idx, dist = retrieve(question)
+            answer, score, margin = answer_question(question, " ".join(chunks[i] for i in idx))
+            (c_answer, c_score, c_margin, c_chunk), per_chunk = answer_per_chunk(question, idx)
+            guard_ok = dist[0] < MAX_DISTANCE and score > MIN_SCORE
+            if c_margin > 0:
+                d_answer = c_answer
+            else:
+                d_answer = show(answer, margin > 0)
 
-        print(f"\nQ: {question}")
-        print(f"   joined:    {answer!r}  score {score:.3f}  margin {margin:+.2f}  best distance {dist[0]:.3f}")
-        print("   per chunk: " + " | ".join(f"{c}: {a!r} {s:.3f} {m:+.2f}" for a, s, m, c in per_chunk))
-        print(f"   A no-answer check -> {show(answer, margin > 0)}")
-        print(f"   B guard           -> {show(answer, guard_ok)}")
-        print(f"   C per-chunk       -> {show(c_answer, c_margin > 0)}  (chunk {c_chunk}, with no-answer check)")
+            print(f"\nQ: {question}")
+            print(f"   joined:    {answer!r}  score {score:.3f}  margin {margin:+.2f}  best distance {dist[0]:.3f}")
+            print("   per chunk: " + " | ".join(f"{c}: {a!r} {s:.3f} {m:+.2f}" for a, s, m, c in per_chunk))
+            print(f"   A no-answer check -> {show(answer, margin > 0)}")
+            print(f"   B guard           -> {show(answer, guard_ok)}")
+            print(f"   C per-chunk       -> {show(c_answer, c_margin > 0)}  (chunk {c_chunk}, with no-answer check)")
+            print(f"   D C + fallback    -> {d_answer}")
+
+
+compare("Step 7: no-answer check, guard, per-chunk",
+        [("ANSWERABLE", answerable), ("UNANSWERABLE", unanswerable)])
+
+# Step 8: Fresh questions, written after Step 7 and never used to choose any rule or number.
+# Expected answers come from the saved article.
+fresh_answerable = [
+    "When did Apple introduce the Apple Watch?",  # September 9, 2014
+    "When did Apple become a public company?",  # December 12, 1980
+    "Who replaced John Sculley as CEO?",  # Michael Spindler (1993)
+    "How much did Apple pay for Beats Electronics?",  # US$3 billion
+    "What mixed-reality headset did Apple announce in June 2023?",  # Vision Pro
+    "Where are Apple's European headquarters?",  # Cork, Ireland (Hollyhill campus)
+    "How much did Microsoft invest in Apple in 1997?",  # $150 million
+    "Which company did Apple acquire in 1997?",  # NeXT
+    "When did the first Apple Stores open?",  # May 2001
+    "When was the Apple II introduced?",  # April 16, 1977
+]
+fresh_unanswerable = [
+    "What is Apple's parental leave policy?",  # near-topic, not in the article
+    "What is the price of the iPhone 17?",  # near-topic, not in the article
+    "What is Apple's stock ticker symbol?",  # near-topic, not in the article (no "AAPL")
+    "When did Apple acquire Microsoft?",  # false premise: never happened, but Microsoft is mentioned
+    "Who is the CEO of Tesla?",  # off-topic
+    "How tall is Mount Everest?",  # off-topic
+]
+
+compare("Step 8: fresh questions",
+        [("ANSWERABLE", fresh_answerable), ("UNANSWERABLE", fresh_unanswerable)])
