@@ -41,16 +41,23 @@ from transformers import AutoTokenizer
 tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-mpnet-base-v2")
 
 
-def chunk_text(text, chunk_size=256, overlap=20):
+def chunk_text(text, chunk_size=96, overlap=20):
+    # chunk_size was 256 (tutorial). 96 put the answer's chunk in the top 3 more often (Step 9).
     tokens = tokenizer.tokenize(text)
     chunks = []
     start = 0
     while start < len(tokens):
         end = min(start + chunk_size, len(tokens))
+        # Whole words only: a token starting with "##" continues the previous word,
+        # so move the edge back until it isn't one (avoids fragments like "##nus").
+        while end < len(tokens) and tokens[end].startswith("##"):
+            end -= 1
         chunks.append(tokenizer.convert_tokens_to_string(tokens[start:end]))
         if end == len(tokens):
             break
         start = end - overlap
+        while tokens[start].startswith("##"):
+            start -= 1
     return chunks
 
 
