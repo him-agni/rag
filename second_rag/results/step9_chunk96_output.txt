@@ -1,0 +1,233 @@
+# Output of rag.py Steps 5, 7 and 8 after Step 9 (chunk_size 96, whole words, k=3), run 2026-12-21
+# per chunk format: chunk: 'answer' score margin
+Total tokens: 15083
+Number of chunks: 199
+Answer: apple corps v. apple computer
+Score: 0.083
+=== Step 7: no-answer check, guard, per-chunk ===
+
+--- ANSWERABLE ---
+
+Q: Who founded Apple?
+   joined:    'steve jobs, steve wozniak, and ronald wayne'  score 0.511  margin +5.50  best distance 0.618
+   per chunk: 0: 'steve jobs, steve wozniak, and ronald wayne' 0.930 +9.87 | 7: 'steve jobs, steve wozniak, and ronald wayne' 0.874 +6.70 | 10: 'mike' 0.262 -3.56
+   A no-answer check -> steve jobs, steve wozniak, and ronald wayne
+   B guard           -> steve jobs, steve wozniak, and ronald wayne
+   C per-chunk       -> steve jobs, steve wozniak, and ronald wayne  (chunk 0, with no-answer check)
+   D C + fallback    -> steve jobs, steve wozniak, and ronald wayne
+
+Q: Where is Apple headquartered?
+   joined:    'cupertino, california'  score 0.234  margin +5.67  best distance 0.538
+   per chunk: 138: 'cork in the south of ireland' 0.237 +7.43 | 0: 'cupertino, california' 0.943 +12.33 | 135: 'apple park in cupertino' 0.302 +8.78
+   A no-answer check -> cupertino, california
+   B guard           -> I don't know
+   C per-chunk       -> cupertino, california  (chunk 0, with no-answer check)
+   D C + fallback    -> cupertino, california
+
+Q: When was the original Macintosh launched?
+   joined:    'january 24, 1984'  score 0.454  margin +8.90  best distance 0.761
+   per chunk: 19: 'january 24, 1984' 0.522 +9.38 | 7: 'april 1, 1976' 0.534 +2.33 | 1: '1984' 0.988 +7.31
+   A no-answer check -> january 24, 1984
+   B guard           -> january 24, 1984
+   C per-chunk       -> 1984  (chunk 1, with no-answer check)
+   D C + fallback    -> 1984
+
+Q: Who designed Apple's first logo?
+   joined:    'ron wayne'  score 0.927  margin +9.96  best distance 0.709
+   per chunk: 91: 'ron wayne' 0.988 +13.70 | 90: 'ron wayne' 0.993 +15.00 | 7: 'wozniak' 0.755 +7.99
+   A no-answer check -> ron wayne
+   B guard           -> ron wayne
+   C per-chunk       -> ron wayne  (chunk 90, with no-answer check)
+   D C + fallback    -> ron wayne
+
+Q: Who filed a lawsuit against Apple in August 2020?
+   joined:    'patents. epic games'  score 0.601  margin +5.18  best distance 0.654
+   per chunk: 144: 'patents. epic games' 0.879 +7.06 | 142: 'nokia' 0.841 -6.23 | 134: 'china' 0.175 -12.22
+   A no-answer check -> patents. epic games
+   B guard           -> patents. epic games
+   C per-chunk       -> patents. epic games  (chunk 144, with no-answer check)
+   D C + fallback    -> patents. epic games
+
+Q: When did Tim Cook step down as CEO?
+   joined:    'september 1, 2026'  score 0.496  margin -1.28  best distance 0.555
+   per chunk: 75: 'september 1, 2026' 0.772 -2.67 | 124: '2011 – 2026' 0.655 +0.72 | 123: '2011' 0.270 -5.79
+   A no-answer check -> I don't know
+   B guard           -> september 1, 2026
+   C per-chunk       -> I don't know  (chunk 75, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: Who succeeded Tim Cook as CEO?
+   joined:    'john ternus'  score 0.335  margin -4.04  best distance 0.493
+   per chunk: 75: 'john ternus' 0.357 -3.98 | 124: 'arthur levinson' 0.158 -7.89 | 123: 'michael scott ( 1977 – 1981 ) mike markkula' 0.035 -6.44
+   A no-answer check -> I don't know
+   B guard           -> john ternus
+   C per-chunk       -> I don't know  (chunk 75, with no-answer check)
+   D C + fallback    -> I don't know
+
+--- UNANSWERABLE ---
+
+Q: What is Apple's dress code?
+   joined:    'young workers'  score 0.006  margin -13.30  best distance 1.062
+   per chunk: 102: 'young workers. although apple store employees' 0.047 -10.56 | 120: 'legal' 0.116 -8.28 | 101: 'apple' 0.013 -13.97
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 120, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: How many vacation days do Apple employees get?
+   joined:    '116'  score 0.022  margin -9.93  best distance 0.861
+   per chunk: 130: '116, 000' 0.150 -6.95 | 131: '116, 000' 0.175 -6.61 | 62: 'six - month' 0.587 -5.18
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 62, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: Who won the 2022 FIFA World Cup?
+   joined:    'apple'  score 0.002  margin -16.65  best distance 1.725
+   per chunk: 164: 'apple' 0.171 -13.70 | 163: 'hurricane sandy' 0.005 -18.09 | 166: 'apple' 0.356 -12.16
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 166, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: What is the boiling point of water?
+   joined:    '2. 2 million m3'  score 0.053  margin -10.41  best distance 1.704
+   per chunk: 170: '52 points out of a possible 100' 0.161 -12.60 | 175: '2. 2 million m3' 0.242 -4.12 | 75: '2025' 0.024 -15.63
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 175, with no-answer check)
+   D C + fallback    -> I don't know
+
+=== Step 8: fresh questions ===
+
+--- ANSWERABLE ---
+
+Q: When did Apple introduce the Apple Watch?
+   joined:    'september 9, 2014'  score 0.959  margin +12.09  best distance 0.777
+   per chunk: 68: 'september 9, 2014' 0.957 +11.86 | 77: 'mid - 1980s' 0.307 -6.17 | 87: '2020' 0.680 -4.88
+   A no-answer check -> september 9, 2014
+   B guard           -> september 9, 2014
+   C per-chunk       -> september 9, 2014  (chunk 68, with no-answer check)
+   D C + fallback    -> september 9, 2014
+
+Q: When did Apple become a public company?
+   joined:    '2018'  score 0.705  margin +2.46  best distance 0.692
+   per chunk: 15: '1956' 0.252 -1.49 | 5: '2018' 0.977 +8.88 | 7: 'april 1, 1976' 0.144 -5.22
+   A no-answer check -> 2018
+   B guard           -> 2018
+   C per-chunk       -> 2018  (chunk 5, with no-answer check)
+   D C + fallback    -> 2018
+
+Q: Who replaced John Sculley as CEO?
+   joined:    'jean - louis gassee'  score 0.487  margin +0.28  best distance 0.673
+   per chunk: 123: 'mike markkula' 0.161 -5.91 | 22: 'jean - louis gassee' 0.638 -0.27 | 124: 'arthur levinson' 0.504 -10.76
+   A no-answer check -> jean - louis gassee
+   B guard           -> jean - louis gassee
+   C per-chunk       -> I don't know  (chunk 22, with no-answer check)
+   D C + fallback    -> jean - louis gassee
+
+Q: How much did Apple pay for Beats Electronics?
+   joined:    '$ 3 billion'  score 0.877  margin +7.31  best distance 0.619
+   per chunk: 67: '$ 3 billion' 0.875 +8.52 | 87: 'apple watch smartwatches, beats headphones' 0.034 -13.69 | 10: '$ 800' 0.540 -2.77
+   A no-answer check -> $ 3 billion
+   B guard           -> $ 3 billion
+   C per-chunk       -> $ 3 billion  (chunk 67, with no-answer check)
+   D C + fallback    -> $ 3 billion
+
+Q: What mixed-reality headset did Apple announce in June 2023?
+   joined:    'vision pro'  score 0.655  margin +10.80  best distance 0.874
+   per chunk: 72: 'vision pro' 0.704 +11.32 | 87: 'vision pro' 0.821 +7.61 | 78: 'apple vision pro' 0.300 -7.83
+   A no-answer check -> vision pro
+   B guard           -> vision pro
+   C per-chunk       -> vision pro  (chunk 87, with no-answer check)
+   D C + fallback    -> vision pro
+
+Q: Where are Apple's European headquarters?
+   joined:    'cork in the south of ireland'  score 0.221  margin +6.02  best distance 0.499
+   per chunk: 138: 'cork in the south of ireland' 0.211 +8.35 | 135: 'cupertino' 0.267 -4.62 | 139: 'cork' 0.523 -2.17
+   A no-answer check -> cork in the south of ireland
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 139, with no-answer check)
+   D C + fallback    -> cork in the south of ireland
+
+Q: How much did Microsoft invest in Apple in 1997?
+   joined:    '$ 150 million'  score 0.359  margin -13.54  best distance 0.738
+   per chunk: 43: '$ 150 million' 0.712 -9.85 | 44: 'dell' 0.013 -15.52 | 42: "jobs quickly became frustrated with the leadership of amelio and apple ' s board." 0.012 -15.46
+   A no-answer check -> I don't know
+   B guard           -> $ 150 million
+   C per-chunk       -> I don't know  (chunk 43, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: Which company did Apple acquire in 1997?
+   joined:    'power computing'  score 0.813  margin +8.82  best distance 0.589
+   per chunk: 42: 'amelio' 0.619 -0.46 | 44: 'power computing' 0.923 +9.01 | 43: 'microsoft' 0.855 +0.85
+   A no-answer check -> power computing
+   B guard           -> power computing
+   C per-chunk       -> power computing  (chunk 44, with no-answer check)
+   D C + fallback    -> power computing
+
+Q: When did the first Apple Stores open?
+   joined:    'may 2001'  score 0.537  margin +9.62  best distance 0.621
+   per chunk: 51: 'mclean, virginia, and glendale, california' 0.138 -6.56 | 97: 'may 2001' 0.743 +11.99 | 98: '2001' 0.959 +8.38
+   A no-answer check -> may 2001
+   B guard           -> may 2001
+   C per-chunk       -> 2001  (chunk 98, with no-answer check)
+   D C + fallback    -> 2001
+
+Q: When was the Apple II introduced?
+   joined:    'april 16, 1977'  score 0.583  margin +7.98  best distance 0.592
+   per chunk: 12: 'april 16, 1977' 0.791 +6.50 | 13: '1978' 0.674 -0.68 | 33: '1993' 0.982 +1.00
+   A no-answer check -> april 16, 1977
+   B guard           -> april 16, 1977
+   C per-chunk       -> 1993  (chunk 33, with no-answer check)
+   D C + fallback    -> 1993
+
+--- UNANSWERABLE ---
+
+Q: What is Apple's parental leave policy?
+   joined:    'directly responsible individual'  score 0.078  margin -7.89  best distance 0.983
+   per chunk: 130: 'directly responsible individual' 0.034 -7.74 | 102: 'there are limited or no paths of career advancement' 0.029 -9.98 | 196: "solidarity union, sought to bring together the company ' s global worker organizations." 0.013 -13.10
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 130, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: What is the price of the iPhone 17?
+   joined:    'iphone sold 270, 000 units within 30 hours of release.'  score 0.001  margin -19.34  best distance 1.115
+   per chunk: 192: 'apple' 0.010 -18.07 | 59: 'iphone sold 270, 000 units within 30 hours of release.' 0.005 -16.30 | 73: '2024' 0.399 -10.15
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 73, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: What is Apple's stock ticker symbol?
+   joined:    'ipo'  score 0.636  margin +1.14  best distance 0.831
+   per chunk: 5: 'fourth - largest pc' 0.025 -8.51 | 0: 'apple inc.' 0.172 -1.55 | 15: 'ipo' 0.610 -0.32
+   A no-answer check -> ipo
+   B guard           -> ipo
+   C per-chunk       -> I don't know  (chunk 15, with no-answer check)
+   D C + fallback    -> ipo
+
+Q: When did Apple acquire Microsoft?
+   joined:    'september 1997'  score 0.081  margin -14.48  best distance 0.791
+   per chunk: 44: 'september 1997' 0.202 -12.30 | 43: 'august 1997' 0.264 -12.85 | 34: 'microsoft' 0.031 -16.44
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 43, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: Who is the CEO of Tesla?
+   joined:    'arthur levinson'  score 0.381  margin -2.38  best distance 0.910
+   per chunk: 123: 'arthur levinson' 0.146 -1.82 | 75: 'john ternus' 0.362 -4.24 | 124: 'arthur levinson' 0.754 -0.97
+   A no-answer check -> I don't know
+   B guard           -> arthur levinson
+   C per-chunk       -> I don't know  (chunk 124, with no-answer check)
+   D C + fallback    -> I don't know
+
+Q: How tall is Mount Everest?
+   joined:    '1. 1 - million - square - foot'  score 0.033  margin -14.21  best distance 1.729
+   per chunk: 140: '100, 000 m2 )' 0.130 -11.34 | 138: '5' 0.063 -14.26 | 121: '= = = = = senior management = = = = as of september 1, 2026' 0.041 -15.45
+   A no-answer check -> I don't know
+   B guard           -> I don't know
+   C per-chunk       -> I don't know  (chunk 140, with no-answer check)
+   D C + fallback    -> I don't know

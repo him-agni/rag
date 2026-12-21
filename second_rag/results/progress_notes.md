@@ -179,7 +179,92 @@ Findings:
 - Per-chunk scores are higher for wrong spans too (vacation: "110, 000" 0.390 per-chunk vs "half" 0.086 joined), because each chunk has fewer competing spans. So B's score > 0.3 can't be reused with per-chunk answers; C relies on the margin instead.
 - On these 11 questions, a combination would get everything right: use C, and if C says "I don't know" but the joined margin is clearly positive, use the joined answer (Tim Cook: C answers; Ternus: C refuses, joined +6.06 answers). This rule was designed after seeing the results, so it must be tested on new questions first. NOT implemented.
 
+## Step 8 - Fresh questions (done)
+Code: Step 7's loop is now a `compare(title, groups)` function, used for both question sets. Added method D, with its rule fixed before the fresh run: use C; if C says "I don't know" but the joined margin is > 0, use the joined answer. 10 new answerable questions (expected answers in comments, taken from the saved article) and 6 new unanswerable ones (3 near-topic, 1 false premise, 2 off-topic). None were used to choose any rule or number.
+Check: the Step 7 part of the output is unchanged; D gets 11/11 on the Step 7 set (as designed).
+Full output: results/step8_fresh_questions_output.txt
+
+| Question | Expected | A. no-answer | B. guard | C. per-chunk | D. C + fallback |
+|---|---|---|---|---|---|
+| When did Apple introduce the Apple Watch? | September 9, 2014 | correct | correct | correct | correct |
+| When did Apple become a public company? | December 12, 1980 | 2018 WRONG | 2018 WRONG | 2018 WRONG | 2018 WRONG |
+| Who replaced John Sculley as CEO? | Michael Spindler | jean - louis gassee WRONG | WRONG | WRONG | WRONG |
+| How much did Apple pay for Beats Electronics? | US$3 billion | correct | correct | correct | correct |
+| What mixed-reality headset did Apple announce in June 2023? | Vision Pro | correct | correct | correct | correct |
+| Where are Apple's European headquarters? | Cork, Ireland | china WRONG | china WRONG | I don't know | china WRONG |
+| How much did Microsoft invest in Apple in 1997? | $150 million | I don't know (-9.31) | $ 150 million correct | I don't know | I don't know |
+| Which company did Apple acquire in 1997? | NeXT | correct | correct | correct | correct |
+| When did the first Apple Stores open? | May 2001 | 2002 WRONG | 2002 WRONG | may (no year) WRONG | may WRONG |
+| When was the Apple II introduced? | April 16, 1977 | 1977 (year only) | I don't know (score 0.277) | I don't know | 1977 |
+| What is Apple's parental leave policy? | (not in article) | I don't know | I don't know | I don't know | I don't know |
+| What is the price of the iPhone 17? | (not in article) | I don't know | I don't know | I don't know | I don't know |
+| What is Apple's stock ticker symbol? | (not in article) | I don't know | I don't know | I don't know | I don't know |
+| When did Apple acquire Microsoft? | (false premise) | I don't know | I don't know | I don't know | I don't know |
+| Who is the CEO of Tesla? | (off-topic) | ##nus (+3.79) WRONG | I don't know (distance 1.139) | ##nus WRONG | ##nus WRONG |
+| How tall is Mount Everest? | (off-topic) | I don't know | I don't know | I don't know | I don't know |
+
+| Method | Answerable correct | Wrong answer given | Answerable refused | Unanswerable refused |
+|---|---|---|---|---|
+| A. no-answer check | 5/10 | 4 | 1 | 5/6 |
+| B. guard | 5/10 | 4 | 1 | 6/6 |
+| C. per-chunk | 4/10 | 3 | 3 | 5/6 |
+| D. C + fallback | 5/10 | 4 | 1 | 5/6 |
+| (Step 7 set, for comparison: A) | 6/7 | 1 | 0 | 4/4 |
+
+Findings:
+- Much worse than on the Step 7 set: at best 5/10 answerable correct, and 4 confident wrong answers. The first 11 questions made every method look better than it is. D got 11/11 there and 5/10 here: a rule designed after seeing results didn't carry over.
+- Two misses are retrieval failures, so no answering method could fix them:
+  - "public company": the answer (december 12, 1980) is in chunk 4, ranked 10th (distance 0.883). The top chunk mentions "first publicly traded us company valued at over $1 trillion in 2018", so the model answered 2018.
+  - "replaced John Sculley": the answer is in chunk 11, ranked 8th (distance 1.349). The top chunk (7) is about Sculley and Jean-Louis Gassée, so the model answered gassee with high confidence (0.852, +3.07).
+- Two misses are extraction failures: the right chunk was ranked 1st.
+  - European HQ: chunk 44 alone gives "cork in the south of ireland" (+4.43), but the joined context answers "china", and C picks chunk 43 ("china", higher score 0.432 but margin -1.90) then refuses.
+  - First stores: chunk 31 alone gives "may 2001" (+10.61), but joined says "2002", and C picks chunk 16 ("may", higher score 0.742, lower margin +5.80).
+  - In both, choosing the per-chunk answer by highest margin instead of highest score would have been right. Noted only: this was seen after the run, so it needs another fresh set before trusting it.
+- The no-answer check refused a correct answer: Microsoft's $150 million (chunk 14 alone: 0.615 but margin -11.94). The model was sure of the span but still preferred "no answer". B (score 0.458 > 0.3) answered it.
+- Chunking bug found: "Who is the CEO of Tesla?" was answered "##nus". Chunk 39 starts in the middle of the word "ternus": the token window cut it into "ter" + "##nus", and `convert_tokens_to_string` leaves the "##" piece as text. The model then picked that fragment (+3.79). Only B's distance check (1.139 > 1.0) refused it.
+- B did best overall here (5/10, 6/6) even though its numbers came from Step 6. Its distance check is what caught Tesla.
+- Unanswerable questions were mostly easy: 21 of 24 refusals across the four methods (the 3 misses are all Tesla). The false-premise question ("When did Apple acquire Microsoft?") was refused by all four (margins -12.4 to -15.6).
+
+## Step 9 - Simple fix: whole-word chunks, chunk size 96 (done, not committed)
+Code: in `chunk_text`, move each chunk edge back while the token there starts with "##" (2 small loops), and change chunk_size from 256 to 96. Nothing else changed (k = 3, overlap 20).
+
+Retrieval check first: for the 17 answerable questions, is the chunk holding the expected answer in the top 3?
+
+| Chunk size | Whole words | Chunks | Chunks starting with "##" | Answer chunk in top 3 |
+|---|---|---|---|---|
+| 256 | no (before) | 64 | 3 | 13/17 |
+| 256 | yes | 64 | 0 | 13/17 |
+| 192 | yes | 88 | 0 | 13/17 |
+| 128 | yes | 140 | 0 | 14/17 |
+| 96 | yes | 199 | 0 | 14/17 (12 at rank 1) |
+| 64 | yes | 344 | 0 | 12/17 |
+
+Picked 96. Bonus: 3 chunks x 96 tokens fit in one 384-token QA window, so the right answer can't lose to a span in another window.
+
+End-to-end, all 27 questions, method A (no-answer check), k = 3. Full output: results/step9_chunk96_output.txt
+
+| | Answerable correct | Wrong answers | Answerable refused | Unanswerable refused |
+|---|---|---|---|---|
+| Before (256) | 11/17 | 5 | 1 | 9/10 |
+| After (96, whole words) | 11/17 | 3 | 3 | 9/10 |
+
+Changes per question (A):
+- Fixed: European HQ ("cork in the south of ireland"), first stores ("may 2001"), Apple II now full date ("april 16, 1977"), Macintosh now full date ("january 24, 1984"), Tesla "##nus" gone (now "I don't know").
+- Now refused (were correct): Tim Cook stepped down, Ternus. The joined answer was right ("september 1, 2026", "john ternus") but the margin went negative.
+- New wrong answers: "Which company did Apple acquire in 1997?" -> "power computing" (was "next"); "What is Apple's stock ticker symbol?" -> "ipo".
+- Still wrong (retrieval misses): public company -> "2018", replaced Sculley -> "jean - louis gassee".
+- Small artefact: "patents. epic games" (span runs across a sentence end).
+
+Also tried k = 5 with 96: public company fixed ("december 12, 1980"), but more new wrong answers (founded -> "wozniak", Tim Cook -> "august 24, 2011", Sculley -> "john ternus", European HQ -> "europe", and unanswerable Tesla -> "john ternus"). Total 11/17 correct, 4 wrong, 2 refused, 9/10 unanswerable refused. Kept k = 3.
+
+Findings:
+- The simple fix doesn't raise the number of correct answers (11/17 both ways), but it turns 2 wrong answers into "I don't know" and removes the "##" fragment bug. Fewer confident wrong answers = a safer system.
+- Better retrieval (14/17 in top 3) doesn't fully carry through: smaller chunks give the QA model less surrounding context, so some answers become less certain (Tim Cook, Ternus).
+- B's guard numbers (distance < 1.0, score > 0.3) were picked at chunk size 256. Distances change with chunk size, so B isn't valid at 96 without re-measuring.
+- Step 5's tutorial question now answers "apple corps v. apple computer" (0.083) instead of "epic games": the question is a vague topic phrase, so the answer depends a lot on which small chunks come back.
+
 ## Next
-- Write a fresh set of questions (answerable and unanswerable, not seen before) and re-run Step 7 to see if A and C hold up.
-- Try the C + joined fallback idea on the fresh questions.
+- Commit Step 8 and Step 9 (not committed yet).
+- Remaining failures are limits of this small extractive model and plain top-3 retrieval. Next real step up would be a reranker (re-score the top 10 chunks with a cross-encoder) or a generative model.
+- Test "pick per-chunk answer by highest margin" on another fresh set before adopting it.
 - Ideas for later: compare answers with first_rag; try a larger top k (5) for per-chunk answering.
