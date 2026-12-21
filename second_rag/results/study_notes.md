@@ -56,5 +56,17 @@ General RAG concepts (what RAG is, embeddings, FAISS, thresholds) are in ../../f
 - A QA score is relative: softmax over the spans inside one window. A wrong answer alone in a window can look confident, and a right answer next to a near-miss can look unsure. So a score threshold helps but can't catch every wrong answer.
 - Any threshold picked from a small test set is tuned to those questions. Check it on new questions before trusting it.
 
+## 7. Saying "I don't know": no-answer check, guard, per-chunk
+- Logit = the model's raw score for a token before softmax turns scores into probabilities. Logits from different windows or chunks are more comparable than probabilities, because softmax rescales each window separately.
+- SQuAD2 models were trained to point both start and end at the first token (`<s>`) when the context has no answer. So "no answer" has its own score: start logit + end logit at position 0.
+- Margin = best real span's score minus the no-answer score. Positive: the model prefers an answer. Negative: it prefers "no answer". The cut-off (0) comes from training, so it isn't tuned to my test questions. That's its big advantage over a hand-picked guard.
+- A margin close to 0 (Tim Cook: +0.10) means a near-tie: the answer may be wrong even though it passes.
+- Guard (distance + score thresholds) is the first_rag approach. It worked equally well here, but its numbers came from the same 11 questions, so it may not generalise.
+- Joined context vs per-chunk:
+  - Joined: chunks can help each other (Ternus is only answered when chunk 24 is read with its neighbours), but a near-miss in the same window can steal probability from the right answer (Tim Cook).
+  - Per-chunk: each chunk answers alone, so a strong answer isn't diluted; but each chunk loses context, and wrong spans get higher scores because there is less competition.
+- Two kinds of mistakes: a wrong answer (bad: the user trusts it) and a wrong "I don't know" (annoying but safe). Per-chunk traded one wrong answer for one wrong refusal.
+- Any rule designed after seeing the results (like "per-chunk, fall back to joined") must be checked on fresh questions.
+
 ## Next
 - All tutorial steps covered. Add sections for new experiments (more questions, "no answer" handling, threshold for mpnet) as they happen.
