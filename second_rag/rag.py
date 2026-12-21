@@ -1,18 +1,37 @@
 # Step 1: Load the knowledge base from Wikipedia
+# The article is fetched once and saved to data/apple_inc.txt. Later runs read the
+# saved file, so they don't depend on Wikipedia and always use the same text.
+# Delete the file to fetch a fresh copy.
+import os
 import wikipedia
 
 topic = "Apple Inc."
-try:
-    page = wikipedia.page(topic, auto_suggest=False)
-    document = page.content
-except wikipedia.DisambiguationError as e:
-    print("Too many matches, be more specific. Options:", e.options[:10])
-    raise SystemExit
-except wikipedia.PageError:
-    print("No Wikipedia page found for:", topic)
-    raise SystemExit
+article_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "apple_inc.txt")
 
-print("Title:", page.title)
+if os.path.exists(article_file):
+    with open(article_file, encoding="utf-8") as f:
+        document = f.read()
+    print("Loaded saved article:", article_file)
+else:
+    try:
+        page = wikipedia.page(topic, auto_suggest=False)
+        document = page.content
+    except wikipedia.DisambiguationError as e:
+        print("Too many matches, be more specific. Options:", e.options[:10])
+        raise SystemExit
+    except wikipedia.PageError:
+        print("No Wikipedia page found for:", topic)
+        raise SystemExit
+    except ValueError:
+        # Wikipedia sometimes sends back an error page instead of data (JSONDecodeError)
+        print("Wikipedia didn't send the article. Wait a minute and run again.")
+        raise SystemExit
+
+    os.makedirs(os.path.dirname(article_file), exist_ok=True)
+    with open(article_file, "w", encoding="utf-8") as f:
+        f.write(document)
+    print("Fetched", page.title, "from Wikipedia and saved it to:", article_file)
+
 print("Characters loaded:", len(document))
 print(document[:500])
 
